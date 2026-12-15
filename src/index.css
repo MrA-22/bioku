@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: 247 244 238;
+    --ink: 26 24 21;
+    --muted: 110 105 96;
+    --line: 225 219 207;
+    --panel: 255 253 249;
+    --accent: 150 104 40;
+    --glow: 232 202 150;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: 11 11 14;
+    --ink: 241 238 230;
+    --muted: 154 151 143;
+    --line: 40 40 47;
+    --panel: 19 19 24;
+    --accent: 214 179 120;
+    --glow: 92 80 160;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--muted) / 0.4) rgb(var(--paper));
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(var(--ink) / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
