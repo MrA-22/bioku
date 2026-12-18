@@ -13,13 +13,13 @@ const CAMERA_PRESETS = {
 }
 
 const NEEDS = {
-  core: { h: 3.9, w: 3.4 },
-  skills: { h: 8, w: 10 },
-  projects: { h: 3.4, w: 6 },
-  contact: { h: 3.8, w: 3.4 },
+  core: { h: 4.2, w: 6.0 },
+  skills: { h: 9.6, w: 14.2 },
+  projects: { h: 4.2, w: 7.4 },
+  contact: { h: 4.0, w: 5.8 },
 }
 
-const MOBILE_ZOOM = { core: 1.1, skills: 1.2, projects: 1.7, contact: 1.1 }
+const MOBILE_ZOOM = { core: 1, skills: 1, projects: 1.1, contact: 1 }
 
 const CORE_SCALE = { core: 1.1, skills: 1.2, projects: 0.42, contact: 1 }
 const RINGS_SCALE = { core: 0, skills: 1, projects: 0, contact: 0 }
@@ -283,6 +283,7 @@ export default function PortfolioScene({
     const pointer = new THREE.Vector2(2, 2)
     const parallax = new THREE.Vector2(0, 0)
     const desired = new THREE.Vector3()
+    const desiredLook = new THREE.Vector3()
     const anchorPosition = new THREE.Vector3()
     let hovered = null
 
@@ -304,11 +305,17 @@ export default function PortfolioScene({
       return hit ? hit.object : null
     }
 
-    const handlePointerMove = (event) => updatePointer(event)
+    const handlePointerMove = (event) => {
+      if (event.pointerType === "touch") return
+      updatePointer(event)
+    }
     const handlePointerLeave = () => pointer.set(2, 2)
     const handleClick = (event) => {
       updatePointer(event)
       const target = pick()
+      if (event.pointerType && event.pointerType !== "mouse") {
+        pointer.set(2, 2)
+      }
       if (!target) return
       if (target.userData.kind === "project") {
         callbacksRef.current.onProjectClick(target.userData.index, target.userData.id)
@@ -345,6 +352,7 @@ export default function PortfolioScene({
 
       const preset = CAMERA_PRESETS[currentMode]
       const need = NEEDS[currentMode]
+      const isPortrait = camera.aspect < 1
       const visibleHeight = 2 * preset.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
       const fit = Math.max(1, need.h / visibleHeight, need.w / (visibleHeight * camera.aspect))
       const fittedHeight = visibleHeight * fit
@@ -357,8 +365,13 @@ export default function PortfolioScene({
       camera.updateProjectionMatrix()
       desired.copy(preset.position)
       desired.z *= fit
+      desiredLook.copy(preset.look)
+      if (isPortrait && (currentMode === "core" || currentMode === "contact")) {
+        desired.x -= 0.55
+        desiredLook.x -= 0.55
+      }
       basePosition.lerp(desired, ease)
-      lookTarget.lerp(preset.look, ease)
+      lookTarget.lerp(desiredLook, ease)
       parallax.x += (pointer.x * 0.8 - parallax.x) * ease
       parallax.y += (pointer.y * 0.5 - parallax.y) * ease
       if (Math.abs(pointer.x) > 1.5) {

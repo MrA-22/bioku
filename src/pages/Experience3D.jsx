@@ -25,7 +25,7 @@ const greetings = [
 const total = projectsData.length
 
 const panelClass =
-  "pointer-events-auto max-w-md rounded-3xl border border-line bg-paper/90 p-5 backdrop-blur-xl md:bg-paper/70 md:p-8"
+  "pointer-events-auto max-w-md rounded-3xl border border-line bg-paper/90 p-4 backdrop-blur-xl sm:p-5 md:bg-paper/70 md:p-8"
 
 const eyebrowClass =
   "flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent"
@@ -139,10 +139,10 @@ export default function Experience3D() {
         />
       </div>
 
-      <div className="pointer-events-none relative z-10 order-1 flex shrink-0 flex-col items-center gap-3 p-4 md:absolute md:inset-x-0 md:top-0 md:flex-row md:justify-between">
+      <div className="pointer-events-none relative z-10 order-1 flex shrink-0 flex-col items-center gap-2 px-3 pt-3 pb-1 sm:gap-3 sm:p-4 md:absolute md:inset-x-0 md:top-0 md:flex-row md:justify-between">
         <Link
           to="/"
-          className="pointer-events-auto rounded-full border border-line bg-paper/70 px-4 py-2 text-sm backdrop-blur-xl transition-colors hover:border-accent hover:text-accent"
+          className="pointer-events-auto rounded-full border border-line bg-paper/70 px-3.5 py-1.5 text-xs backdrop-blur-xl transition-colors hover:border-accent hover:text-accent sm:px-4 sm:py-2 sm:text-sm"
         >
           ← Versi biasa
         </Link>
@@ -157,7 +157,7 @@ export default function Experience3D() {
               type="button"
               aria-pressed={mode === item.key}
               onClick={() => setMode(item.key)}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors ${
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition-colors sm:px-4 sm:py-2 sm:text-sm ${
                 mode === item.key
                   ? "bg-accent font-semibold text-paper"
                   : "text-muted hover:text-ink"
@@ -171,7 +171,7 @@ export default function Experience3D() {
         <span aria-hidden="true" className="hidden w-32 md:block" />
       </div>
 
-      <div className="pointer-events-none relative z-10 order-3 shrink-0 px-4 pb-24 md:absolute md:inset-x-10 md:bottom-24 md:px-0 md:pb-0">
+      <div className="pointer-events-none relative z-10 order-3 shrink-0 px-3 pb-[5.5rem] sm:px-4 sm:pb-24 md:absolute md:inset-x-10 md:bottom-24 md:px-0 md:pb-0">
         <AnimatePresence mode="wait">
           <motion.div
             key={mode}
@@ -183,19 +183,19 @@ export default function Experience3D() {
             {mode === "core" && (
               <div className={panelClass}>
                 <Eyebrow>Mode 3D</Eyebrow>
-                <h1 className="mt-4 font-display text-4xl font-medium leading-[1] tracking-tight md:text-6xl">
+                <h1 className="mt-2.5 font-display text-3xl font-medium leading-[1] tracking-tight sm:mt-4 sm:text-4xl md:text-6xl">
                   {profile.name}
                 </h1>
                 <p className="mt-3 hidden text-muted md:block">
                   {profile.role}. Gerakkan kursor untuk melihat sekeliling, lalu pilih tab di atas untuk menjelajah.
                 </p>
-                <p className="mt-3 font-mono text-xs text-accent" aria-live="polite">
+                <p className="mt-2 font-mono text-xs text-accent sm:mt-3" aria-live="polite">
                   {greeting}
                 </p>
                 <button
                   type="button"
                   onClick={() => setMode("skills")}
-                  className={`${primaryBtn} mt-6`}
+                  className={`${primaryBtn} mt-4 sm:mt-6`}
                 >
                   Mulai jelajah <span aria-hidden="true">→</span>
                 </button>
