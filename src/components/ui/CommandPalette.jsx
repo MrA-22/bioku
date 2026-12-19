@@ -2,58 +2,68 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { AnimatePresence, motion } from "framer-motion"
 import useTheme from "../../hooks/useTheme"
+import useLanguage from "../../hooks/useLanguage"
 import { profile } from "../../data/profile"
 import { projectsData } from "../../data/projects"
 
 export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate()
   const { theme, toggle } = useTheme()
+  const { toggleLang, t } = useLanguage()
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
   const listRef = useRef(null)
 
   const items = useMemo(
     () => [
-      { id: "home", group: "Halaman", label: "Beranda", hint: "/", run: () => navigate("/") },
-      { id: "projects", group: "Halaman", label: "Semua project", hint: "/projects", run: () => navigate("/projects") },
-      { id: "contact", group: "Halaman", label: "Kontak", hint: "/contact", run: () => navigate("/contact") },
+      { id: "home", group: t.palette.pages, label: t.nav.home, hint: "/", run: () => navigate("/") },
+      { id: "projects", group: t.palette.pages, label: t.nav.projects, hint: "/projects", run: () => navigate("/projects") },
+      { id: "contact", group: t.palette.pages, label: t.nav.contact, hint: "/contact", run: () => navigate("/contact") },
+      { id: "3d", group: t.palette.pages, label: t.nav.mode3d, hint: "/3d", run: () => navigate("/3d") },
       ...projectsData.map((p) => ({
         id: `p-${p.id}`,
-        group: "Project",
+        group: t.palette.projects,
         label: p.name,
         hint: p.section,
         run: () => navigate(`/projects/${p.id}`),
       })),
       {
         id: "theme",
-        group: "Aksi",
-        label: theme === "dark" ? "Ganti ke tema terang" : "Ganti ke tema gelap",
-        hint: "tema",
+        group: t.palette.actions,
+        label: theme === "dark" ? t.palette.toLight : t.palette.toDark,
+        hint: "theme",
         run: toggle,
       },
       {
+        id: "lang",
+        group: t.palette.actions,
+        label: t.palette.switchLang,
+        hint: "ID / EN",
+        run: toggleLang,
+      },
+      {
         id: "email",
-        group: "Aksi",
-        label: "Salin alamat email",
+        group: t.palette.actions,
+        label: t.palette.copyEmail,
         hint: profile.email,
         run: () => navigator.clipboard?.writeText(profile.email).catch(() => undefined),
       },
       {
         id: "cv",
-        group: "Aksi",
-        label: "Buka CV (PDF)",
+        group: t.palette.actions,
+        label: t.palette.openCv,
         hint: "pdf",
         run: () => window.open(profile.cvUrl, "_blank", "noopener"),
       },
       ...profile.socials.map((s) => ({
         id: `s-${s.name}`,
-        group: "Sosial",
+        group: t.palette.social,
         label: s.name,
-        hint: "buka di tab baru",
+        hint: t.palette.newTab,
         run: () => window.open(s.url, "_blank", "noopener"),
       })),
     ],
-    [navigate, theme, toggle]
+    [navigate, theme, toggle, toggleLang, t]
   )
 
   const q = query.trim().toLowerCase()
@@ -109,7 +119,7 @@ export default function CommandPalette({ open, onClose }) {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Palet perintah"
+          aria-label={t.palette.label}
           className="fixed inset-0 z-[80] flex items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -153,7 +163,7 @@ export default function CommandPalette({ open, onClose }) {
                   setActive(0)
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Cari halaman, project, atau aksi..."
+                placeholder={t.palette.placeholder}
                 className="w-full bg-transparent py-4 text-sm outline-none placeholder:text-muted"
               />
 
@@ -170,7 +180,7 @@ export default function CommandPalette({ open, onClose }) {
             >
               {results.length === 0 && (
                 <li className="px-3 py-8 text-center text-sm text-muted">
-                  Tidak ada hasil.
+                  {t.palette.empty}
                 </li>
               )}
 
@@ -202,9 +212,9 @@ export default function CommandPalette({ open, onClose }) {
             </ul>
 
             <div className="flex items-center gap-4 border-t border-line px-4 py-2.5 font-mono text-[10px] text-muted">
-              <span>↑↓ pilih</span>
-              <span>Enter buka</span>
-              <span>Esc tutup</span>
+              <span>{t.palette.navSelect}</span>
+              <span>{t.palette.navOpen}</span>
+              <span>{t.palette.navClose}</span>
             </div>
           </motion.div>
         </motion.div>

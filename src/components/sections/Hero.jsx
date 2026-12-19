@@ -7,22 +7,11 @@ import Magnetic from "../ui/Magnetic"
 import SplitHeadline from "../ui/SplitHeadline"
 import Tilt from "../ui/Tilt"
 import { primaryBtn, ghostBtn } from "../ui/buttons"
+import { CubeIcon } from "../ui/icons"
+import useLanguage from "../../hooks/useLanguage"
 import profileImg from "../../assets/foto-profil.jpg"
 import { profile, skillGroups, statsConfig } from "../../data/profile"
 import { projectsData } from "../../data/projects"
-
-const headline = [
-  { w: "Saya" },
-  { w: "Arif" },
-  { w: "Rasyid," },
-  { w: "pembuat" },
-  { w: "game", em: true },
-  { w: "dan" },
-  { w: "aplikasi", em: true },
-  { w: "web.", em: true },
-]
-
-const headlineLabel = "Saya Arif Rasyid, pembuat game dan aplikasi web."
 
 const container = {
   hidden: {},
@@ -40,20 +29,21 @@ const autoStats = {
   tech: skillGroups.flatMap((g) => g.skills).length,
 }
 
-const stats = statsConfig.map((stat) => ({
-  label: stat.label,
-  value: stat.value ?? autoStats[stat.key],
-}))
-
 export default function Hero() {
   const ref = useRef(null)
   const [showCV, setShowCV] = useState(false)
+  const { lang, t } = useLanguage()
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   })
   const blobY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"])
   const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"])
+
+  const stats = statsConfig.map((stat) => ({
+    label: lang === "en" ? stat.labelEn : stat.label,
+    value: stat.value ?? autoStats[stat.key],
+  }))
 
   return (
     <header ref={ref} className="relative isolate overflow-hidden">
@@ -74,36 +64,50 @@ export default function Hero() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-20 pt-24 md:pt-32 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <motion.p
+          <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2"
           >
-            <span className="h-px w-8 bg-accent" />
-            {profile.role}
-          </motion.p>
+            <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
+              <span className="h-px w-8 bg-accent" />
+              {profile.role}
+            </p>
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              {profile.availability[lang]}
+            </span>
+          </motion.div>
 
           <SplitHeadline
-            words={headline}
-            label={headlineLabel}
+            key={lang}
+            words={t.hero.headline}
+            label={t.hero.headlineLabel}
             className="mt-6 font-display text-6xl font-medium leading-[0.98] tracking-tight text-balance sm:text-7xl lg:text-8xl"
           />
 
           <motion.div variants={container} initial="hidden" animate="show">
             <motion.p variants={item} className="mt-8 max-w-xl text-lg leading-relaxed text-muted">
-              Mahasiswa Informatika yang membuat game dengan Unity dan C#, serta antarmuka web dengan React dan Tailwind CSS. Sedang mendalami {profile.learning.join(" dan ")}.
+              {t.hero.bioPrefix}
+              {profile.learning.join(t.hero.bioAnd)}.
             </motion.p>
 
             <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-3">
               <Magnetic>
                 <Link to="/projects" className={primaryBtn}>
-                  Lihat project <span aria-hidden="true">→</span>
+                  {t.hero.viewProjects} <span aria-hidden="true">→</span>
                 </Link>
               </Magnetic>
               <Magnetic>
                 <Link to="/contact" className={ghostBtn}>
-                  Hubungi saya
+                  {t.hero.contactMe}
+                </Link>
+              </Magnetic>
+              <Magnetic>
+                <Link to="/3d" className={`${ghostBtn} inline-flex items-center gap-2`}>
+                  <CubeIcon />
+                  {t.hero.try3d}
                 </Link>
               </Magnetic>
               <button
@@ -111,7 +115,7 @@ export default function Hero() {
                 onClick={() => setShowCV(true)}
                 className="px-3 py-3 text-sm text-muted underline underline-offset-4 decoration-line transition-colors hover:text-accent hover:decoration-accent"
               >
-                Lihat CV
+                {t.hero.viewCv}
               </button>
             </motion.div>
           </motion.div>
@@ -129,16 +133,16 @@ export default function Hero() {
               <div className="relative aspect-[3/4] overflow-hidden rounded-b-3xl rounded-t-[999px] border border-line bg-panel">
                 <img
                   src={profileImg}
-                  alt={`Foto ${profile.name}`}
+                  alt={t.hero.photoAlt}
                   className="h-full w-full object-cover"
                 />
               </div>
 
               <span className="absolute -left-6 top-16 animate-float rounded-full border border-line bg-paper/80 px-4 py-2 text-xs font-medium backdrop-blur">
-                Unity dan C#
+                {t.hero.badge1}
               </span>
               <span className="absolute -right-4 bottom-20 animate-float rounded-full border border-line bg-paper/80 px-4 py-2 text-xs font-medium backdrop-blur [animation-delay:-3s]">
-                UM Parepare
+                {t.hero.badge2}
               </span>
             </Tilt>
           </motion.div>

@@ -1,11 +1,6 @@
 import { Link } from "react-router-dom"
+import useLanguage from "../../hooks/useLanguage"
 import { profile } from "../../data/profile"
-
-const navLinks = [
-  { to: "/", label: "Beranda" },
-  { to: "/projects", label: "Project" },
-  { to: "/contact", label: "Kontak" },
-]
 
 const headingClass =
   "mb-4 font-mono text-xs uppercase tracking-[0.2em] text-muted"
@@ -13,6 +8,15 @@ const headingClass =
 const linkClass = "text-ink/80 transition-colors hover:text-accent"
 
 export default function Footer() {
+  const { t } = useLanguage()
+
+  const navLinks = [
+    { to: "/", label: t.nav.home },
+    { to: "/projects", label: t.nav.projects },
+    { to: "/3d", label: t.nav.mode3d },
+    { to: "/contact", label: t.nav.contact },
+  ]
+
   return (
     <footer className="border-t border-line">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
@@ -21,12 +25,12 @@ export default function Footer() {
             {profile.name}
           </p>
           <p className="mt-4 max-w-xs text-muted">
-            {profile.role}. Membuat game dan aplikasi web dari Indonesia.
+            {profile.role}. {t.footer.tagline}
           </p>
         </div>
 
         <div>
-          <h2 className={headingClass}>Navigasi</h2>
+          <h2 className={headingClass}>{t.footer.navigation}</h2>
           <ul className="space-y-3">
             {navLinks.map((link) => (
               <li key={link.to}>
@@ -39,7 +43,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h2 className={headingClass}>Sosial</h2>
+          <h2 className={headingClass}>{t.footer.social}</h2>
           <ul className="space-y-3">
             {profile.socials.map((social) => (
               <li key={social.name}>
@@ -66,7 +70,7 @@ export default function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-6 pb-28 pt-6 text-sm text-muted sm:flex-row sm:items-center">
           <p>
-            &copy; {new Date().getFullYear()} {profile.name}. Dibuat dengan React dan Tailwind CSS.
+            &copy; {new Date().getFullYear()} {profile.name}. {t.footer.builtWith}
           </p>
 
           <button
@@ -74,7 +78,7 @@ export default function Footer() {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="w-fit transition-colors hover:text-accent"
           >
-            Kembali ke atas ↑
+            {t.footer.backToTop} ↑
           </button>
         </div>
       </div>

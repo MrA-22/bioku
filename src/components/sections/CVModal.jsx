@@ -1,8 +1,11 @@
 import { useEffect } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ghostBtn } from "../ui/buttons"
+import useLanguage from "../../hooks/useLanguage"
 
 export default function CVModal({ open, onClose, url }) {
+  const { t } = useLanguage()
+
   useEffect(() => {
     if (!open) return undefined
 
@@ -25,7 +28,7 @@ export default function CVModal({ open, onClose, url }) {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Preview CV"
+          aria-label={t.cv.title}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -41,7 +44,7 @@ export default function CVModal({ open, onClose, url }) {
             className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-line bg-paper"
           >
             <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
-              <span className="font-display text-xl">Curriculum Vitae</span>
+              <span className="font-display text-xl">{t.cv.title}</span>
 
               <div className="flex items-center gap-2">
                 <a
@@ -50,14 +53,14 @@ export default function CVModal({ open, onClose, url }) {
                   rel="noopener noreferrer"
                   className={`${ghostBtn} !px-4 !py-2`}
                 >
-                  Buka di tab baru
+                  {t.cv.openTab}
                 </a>
                 <button
                   type="button"
                   onClick={onClose}
                   className={`${ghostBtn} !px-4 !py-2`}
                 >
-                  Tutup
+                  {t.cv.close}
                 </button>
               </div>
             </div>

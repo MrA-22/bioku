@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import Spotlight from "./Spotlight"
+import useLanguage from "../../hooks/useLanguage"
 
 const glow = {
   backgroundImage:
@@ -8,9 +9,11 @@ const glow = {
 }
 
 export default function ProjectCard({ project, featured = false }) {
+  const { lang } = useLanguage()
   const [thumbFailed, setThumbFailed] = useState(false)
   const [portrait, setPortrait] = useState(false)
   const thumb = project.cover || project.images?.[0]?.url
+  const desc = lang === "en" ? project.descEn || project.desc : project.desc
 
   const handleLoad = (e) => {
     setPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)
@@ -60,6 +63,11 @@ export default function ProjectCard({ project, featured = false }) {
             <span className="rounded-full border border-line bg-paper/70 px-3 py-1 font-mono text-xs backdrop-blur">
               {project.section}
             </span>
+            {project.year && (
+              <span className="rounded-full border border-line bg-paper/70 px-3 py-1 font-mono text-xs text-muted backdrop-blur">
+                {project.year}
+              </span>
+            )}
             {project.demoUrl && (
               <span className="rounded-full border border-accent/50 bg-paper/70 px-3 py-1 font-mono text-xs text-accent backdrop-blur">
                 live
@@ -81,7 +89,7 @@ export default function ProjectCard({ project, featured = false }) {
             {project.name}
           </h3>
 
-          <p className="mt-3 max-w-xl text-muted">{project.desc}</p>
+          <p className="mt-3 max-w-xl text-muted">{desc}</p>
 
           {project.tech.length > 0 && (
             <ul className="mt-5 flex flex-wrap gap-2">

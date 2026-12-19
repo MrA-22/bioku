@@ -1,23 +1,27 @@
 import Section from "../ui/Section"
 import Spotlight from "../ui/Spotlight"
+import useLanguage from "../../hooks/useLanguage"
 import { education, timeline } from "../../data/profile"
 
 export default function Journey() {
+  const { lang, t } = useLanguage()
+
   return (
     <Section
       id="perjalanan"
       index="04"
-      eyebrow="Perjalanan"
+      eyebrow={t.journey.eyebrow}
       title={
         <>
-          Dari rasa penasaran <em>sampai sekarang</em>
+          {t.journey.titleStart}
+          <em>{t.journey.titleEm}</em>
         </>
       }
     >
       <div className="grid gap-16 lg:grid-cols-2">
         <div>
           <h3 className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-            Garis waktu
+            {t.journey.timeline}
           </h3>
 
           <ol className="ml-2 border-l border-line">
@@ -27,7 +31,9 @@ export default function Journey() {
                 <p className="font-display text-4xl font-medium text-accent">
                   {entry.label}
                 </p>
-                <p className="mt-1 max-w-sm text-muted">{entry.text}</p>
+                <p className="mt-1 max-w-sm text-muted">
+                  {lang === "en" ? entry.textEn : entry.text}
+                </p>
               </li>
             ))}
           </ol>
@@ -35,7 +41,7 @@ export default function Journey() {
 
         <div>
           <h3 className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-            Pendidikan
+            {t.journey.education}
           </h3>
 
           <ul className="space-y-5">
@@ -43,12 +49,18 @@ export default function Journey() {
               <li key={entry.label}>
                 <Spotlight className="rounded-3xl">
                   <div className="rounded-3xl border border-line bg-panel/60 p-7 backdrop-blur">
-                    <p className="font-mono text-xs text-accent">{entry.label}</p>
-                    <p className="mt-3 font-display text-3xl font-medium leading-tight">
-                      {entry.title}
+                    <p className="font-mono text-xs text-accent">
+                      {lang === "en" ? entry.labelEn || entry.label : entry.label}
                     </p>
-                    <p className="mt-1 text-sm text-muted">{entry.subtitle}</p>
-                    <p className="mt-4 text-ink/80">{entry.text}</p>
+                    <p className="mt-3 font-display text-3xl font-medium leading-tight">
+                      {lang === "en" ? entry.titleEn || entry.title : entry.title}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      {lang === "en" ? entry.subtitleEn || entry.subtitle : entry.subtitle}
+                    </p>
+                    <p className="mt-4 text-ink/80">
+                      {lang === "en" ? entry.textEn || entry.text : entry.text}
+                    </p>
                   </div>
                 </Spotlight>
               </li>

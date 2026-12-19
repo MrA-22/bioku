@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import Section from "../ui/Section"
 import ProjectCard from "../ui/ProjectCard"
 import { ghostBtn } from "../ui/buttons"
+import useLanguage from "../../hooks/useLanguage"
 import { projectsData } from "../../data/projects"
 
 const selected = [...projectsData]
@@ -9,17 +10,20 @@ const selected = [...projectsData]
   .slice(0, 3)
 
 export default function Work() {
+  const { t } = useLanguage()
+
   return (
     <Section
       id="project"
       index="01"
-      eyebrow="Portofolio"
+      eyebrow={t.work.eyebrow}
       title={
         <>
-          Karya <em>terpilih</em>
+          {t.work.titleStart}
+          <em>{t.work.titleEm}</em>
         </>
       }
-      description="Beberapa project yang paling mewakili apa yang saya kerjakan akhir-akhir ini."
+      description={t.work.desc}
     >
       <div className="grid gap-6 md:grid-cols-2">
         {selected.map((project, i) => (
@@ -31,7 +35,7 @@ export default function Work() {
 
       <div className="mt-12 flex justify-center">
         <Link to="/projects" className={ghostBtn}>
-          Lihat semua project ({projectsData.length}) <span aria-hidden="true">→</span>
+          {t.work.viewAll} ({projectsData.length}) <span aria-hidden="true">→</span>
         </Link>
       </div>
     </Section>

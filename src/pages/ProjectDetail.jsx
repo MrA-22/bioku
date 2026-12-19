@@ -8,6 +8,7 @@ import KasirProClone from "../components/demos/KasirDemo"
 import Reveal from "../components/ui/Reveal"
 import { primaryBtn, ghostBtn } from "../components/ui/buttons"
 import useDocumentTitle from "../hooks/useDocumentTitle"
+import useLanguage from "../hooks/useLanguage"
 
 function Label({ children }) {
   return (
@@ -66,7 +67,7 @@ function CoverBanner({ src, alt }) {
   return <ParallaxFrame src={src} alt={alt} />
 }
 
-function Lightbox({ images, index, onClose, onChange }) {
+function Lightbox({ images, index, onClose, onChange, lang, t }) {
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === "Escape") onClose()
@@ -84,6 +85,7 @@ function Lightbox({ images, index, onClose, onChange }) {
   }, [index, images.length, onClose, onChange])
 
   const image = images[index]
+  const caption = lang === "en" ? image.descEn || image.desc : image.desc
   const buttonClass =
     "grid h-11 min-w-11 place-items-center rounded-full border border-white/30 bg-black/40 px-4 text-sm text-white backdrop-blur transition-colors hover:bg-white hover:text-black"
 
@@ -91,7 +93,7 @@ function Lightbox({ images, index, onClose, onChange }) {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Galeri screenshot"
+      aria-label={t.detail.galleryLabel}
       className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 bg-black/90 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -103,14 +105,14 @@ function Lightbox({ images, index, onClose, onChange }) {
         onClick={onClose}
         className={`absolute right-4 top-4 ${buttonClass}`}
       >
-        Tutup
+        {t.detail.close}
       </button>
 
       {images.length > 1 && (
         <>
           <button
             type="button"
-            aria-label="Sebelumnya"
+            aria-label={t.detail.prev}
             onClick={(e) => {
               e.stopPropagation()
               onChange((index - 1 + images.length) % images.length)
@@ -121,7 +123,7 @@ function Lightbox({ images, index, onClose, onChange }) {
           </button>
           <button
             type="button"
-            aria-label="Berikutnya"
+            aria-label={t.detail.next}
             onClick={(e) => {
               e.stopPropagation()
               onChange((index + 1) % images.length)
@@ -135,13 +137,13 @@ function Lightbox({ images, index, onClose, onChange }) {
 
       <img
         src={image.url}
-        alt={image.desc || "Screenshot"}
+        alt={caption || "Screenshot"}
         onClick={(e) => e.stopPropagation()}
         className="max-h-[78vh] max-w-full rounded-2xl object-contain"
       />
 
       <p className="text-center text-sm text-white/70">
-        {image.desc} {images.length > 1 && `(${index + 1}/${images.length})`}
+        {caption} {images.length > 1 && `(${index + 1}/${images.length})`}
       </p>
     </motion.div>
   )
@@ -149,6 +151,7 @@ function Lightbox({ images, index, onClose, onChange }) {
 
 export default function ProjectDetail() {
   const { id } = useParams()
+  const { lang, t } = useLanguage()
   const projectIndex = projectsData.findIndex((item) => item.id === id)
   const project = projectsData[projectIndex]
 
@@ -163,18 +166,22 @@ export default function ProjectDetail() {
     return (
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col items-start justify-center px-6 pt-24">
         <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
-          Error 404
+          {t.detail.notFoundEyebrow}
         </p>
         <h1 className="mt-5 font-display text-6xl font-medium leading-[1.02] tracking-tight md:text-7xl">
-          Project <em className="italic text-accent">tidak ditemukan.</em>
+          {t.detail.notFoundStart}
+          <em className="italic text-accent">{t.detail.notFoundEm}</em>
         </h1>
         <Link to="/projects" className={`${primaryBtn} mt-10`}>
-          Kembali ke daftar project
+          {t.detail.backToList}
         </Link>
       </div>
     )
   }
 
+  const desc = lang === "en" ? project.descEn || project.desc : project.desc
+  const role = lang === "en" ? project.roleEn || project.role : project.role
+  const caseStudy = project.caseStudy
   const cover = project.cover || project.images?.[0]?.url
   const images = (project.images || []).filter((img) => !failed[img.url])
   const videos = (project.videos || []).filter((vid) => !failed[vid.url])
@@ -188,7 +195,7 @@ export default function ProjectDetail() {
         to="/projects"
         className="text-sm text-muted transition-colors hover:text-accent"
       >
-        ← Semua project
+        {t.detail.allProjects}
       </Link>
 
       <header className="mt-8 border-b border-line pb-12">
@@ -202,24 +209,49 @@ export default function ProjectDetail() {
           {project.name}
         </h1>
 
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-          {project.desc}
-        </p>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{desc}</p>
+
+        {(role || project.year) && (
+          <dl className="mt-8 grid max-w-xl grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-3">
+            {role && (
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+                  {t.detail.role}
+                </dt>
+                <dd className="mt-1 text-sm font-medium">{role}</dd>
+              </div>
+            )}
+            {project.year && (
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+                  {t.detail.year}
+                </dt>
+                <dd className="mt-1 font-mono text-sm">{project.year}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+                {t.detail.category}
+              </dt>
+              <dd className="mt-1 font-mono text-sm uppercase">{project.section}</dd>
+            </div>
+          </dl>
+        )}
 
         {project.tech.length > 0 && (
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {project.tech.map((t) => (
+          <ul className="mt-7 flex flex-wrap gap-2">
+            {project.tech.map((item) => (
               <li
-                key={t}
+                key={item}
                 className="rounded-full border border-line px-4 py-1.5 font-mono text-xs text-muted"
               >
-                {t}
+                {item}
               </li>
             ))}
           </ul>
         )}
 
-        {(project.botNumber || project.apkUrl) && (
+        {(project.botNumber || project.apkUrl || project.repoUrl) && (
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {project.botNumber && (
               <a
@@ -228,13 +260,24 @@ export default function ProjectDetail() {
                 rel="noopener noreferrer"
                 className={primaryBtn}
               >
-                Coba bot <span aria-hidden="true">↗</span>
+                {t.detail.tryBot} <span aria-hidden="true">↗</span>
               </a>
             )}
 
             {project.apkUrl && (
               <a href={project.apkUrl} download className={primaryBtn}>
-                Unduh APK <span aria-hidden="true">↓</span>
+                {t.detail.downloadApk} <span aria-hidden="true">↓</span>
+              </a>
+            )}
+
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={ghostBtn}
+              >
+                {t.detail.sourceCode} <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
@@ -246,9 +289,54 @@ export default function ProjectDetail() {
       )}
 
       <div className="mt-14 space-y-20">
+        {caseStudy && (
+          <Reveal>
+            <Label>{t.detail.caseStudy}</Label>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="rounded-3xl border border-line bg-panel/60 p-7 backdrop-blur">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                  {t.detail.challenge}
+                </p>
+                <p className="mt-3 leading-relaxed text-ink/85">
+                  {caseStudy.challenge[lang]}
+                </p>
+              </div>
+              <div className="rounded-3xl border border-line bg-panel/60 p-7 backdrop-blur">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                  {t.detail.solution}
+                </p>
+                <p className="mt-3 leading-relaxed text-ink/85">
+                  {caseStudy.solution[lang]}
+                </p>
+              </div>
+            </div>
+
+            {caseStudy.highlights?.[lang]?.length > 0 && (
+              <div className="mt-6 rounded-3xl border border-line bg-panel/60 p-7 backdrop-blur">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                  {t.detail.highlights}
+                </p>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {caseStudy.highlights[lang].map((point, idx) => (
+                    <li
+                      key={point}
+                      className="flex gap-3 border-t border-line pt-3 text-sm leading-relaxed text-muted sm:border-t-0 sm:pt-0"
+                    >
+                      <span className="font-mono text-xs text-accent">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Reveal>
+        )}
+
         {project.demoUrl && (
           <Reveal>
-            <Label>Demo langsung</Label>
+            <Label>{t.detail.liveDemo}</Label>
             <div className="overflow-hidden rounded-3xl border border-line">
               <LiveWebPreview url={project.demoUrl} title={project.name} />
             </div>
@@ -257,16 +345,14 @@ export default function ProjectDetail() {
 
         {project.uiClone === "kasir-pro" && (
           <Reveal>
-            <Label>Demo Android interaktif</Label>
+            <Label>{t.detail.interactiveAndroid}</Label>
 
             <div className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-line bg-panel/60 p-6 backdrop-blur md:grid-cols-2 md:p-10">
               <div>
                 <h3 className="font-display text-4xl font-medium leading-tight tracking-tight">
-                  {project.name} di layar ponsel
+                  {project.name} {t.detail.phoneHeading}
                 </h3>
-                <p className="mt-4 leading-relaxed text-muted">
-                  Simulasi alur kasir, kelola produk, hitung kembalian tunai atau QRIS, struk digital, dan laporan transaksi, semuanya bisa dicoba langsung di browser.
-                </p>
+                <p className="mt-4 leading-relaxed text-muted">{t.detail.phoneDesc}</p>
               </div>
 
               <PhoneMockup label={`${project.name} • Android View`}>
@@ -278,40 +364,43 @@ export default function ProjectDetail() {
 
         {images.length > 0 && (
           <Reveal>
-            <Label>Screenshot</Label>
+            <Label>{t.detail.screenshots}</Label>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {images.map((img, i) => (
-                <button
-                  key={img.url}
-                  type="button"
-                  onClick={() => setLightboxIndex(i)}
-                  className="group block overflow-hidden rounded-3xl border border-line bg-panel/60 text-left transition-colors hover:border-accent/60"
-                >
-                  <div className="overflow-hidden">
-                    <img
-                      src={img.url}
-                      alt={img.desc || `${project.name} screenshot ${i + 1}`}
-                      loading="lazy"
-                      onError={() => markFailed(img.url)}
-                      className="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
+              {images.map((img, i) => {
+                const caption = lang === "en" ? img.descEn || img.desc : img.desc
+                return (
+                  <button
+                    key={img.url}
+                    type="button"
+                    onClick={() => setLightboxIndex(i)}
+                    className="group block overflow-hidden rounded-3xl border border-line bg-panel/60 text-left transition-colors hover:border-accent/60"
+                  >
+                    <div className="overflow-hidden">
+                      <img
+                        src={img.url}
+                        alt={caption || `${project.name} screenshot ${i + 1}`}
+                        loading="lazy"
+                        onError={() => markFailed(img.url)}
+                        className="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    </div>
 
-                  {img.desc && (
-                    <p className="border-t border-line p-4 text-sm text-muted">
-                      {img.desc}
-                    </p>
-                  )}
-                </button>
-              ))}
+                    {caption && (
+                      <p className="border-t border-line p-4 text-sm text-muted">
+                        {caption}
+                      </p>
+                    )}
+                  </button>
+                )
+              })}
             </div>
           </Reveal>
         )}
 
         {videos.length > 0 && (
           <Reveal>
-            <Label>Video demo</Label>
+            <Label>{t.detail.videos}</Label>
 
             <div className="grid max-w-4xl grid-cols-1 gap-6">
               {videos.map((vid) => (
@@ -347,7 +436,7 @@ export default function ProjectDetail() {
           to={`/projects/${prevProject.id}`}
           className="group rounded-3xl border border-line bg-panel/60 p-7 transition-colors hover:border-accent/60"
         >
-          <span className="text-sm text-muted">← Sebelumnya</span>
+          <span className="text-sm text-muted">{t.detail.prevProject}</span>
           <p className="mt-2 font-display text-3xl font-medium transition-colors group-hover:text-accent">
             {prevProject.name}
           </p>
@@ -357,7 +446,7 @@ export default function ProjectDetail() {
           to={`/projects/${nextProject.id}`}
           className="group rounded-3xl border border-line bg-panel/60 p-7 transition-colors hover:border-accent/60 sm:text-right"
         >
-          <span className="text-sm text-muted">Berikutnya →</span>
+          <span className="text-sm text-muted">{t.detail.nextProject}</span>
           <p className="mt-2 font-display text-3xl font-medium transition-colors group-hover:text-accent">
             {nextProject.name}
           </p>
@@ -366,7 +455,7 @@ export default function ProjectDetail() {
 
       <div className="mt-10 flex justify-center">
         <Link to="/contact" className={ghostBtn}>
-          Tertarik bekerja sama? Hubungi saya
+          {t.detail.collaborate}
         </Link>
       </div>
 
@@ -377,6 +466,8 @@ export default function ProjectDetail() {
             index={lightboxIndex}
             onClose={() => setLightboxIndex(null)}
             onChange={setLightboxIndex}
+            lang={lang}
+            t={t}
           />
         )}
       </AnimatePresence>

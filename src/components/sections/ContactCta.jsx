@@ -1,10 +1,26 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import Reveal from "../ui/Reveal"
 import Magnetic from "../ui/Magnetic"
 import { primaryBtn, ghostBtn } from "../ui/buttons"
+import { CheckIcon, CopyIcon } from "../ui/icons"
+import useLanguage from "../../hooks/useLanguage"
 import { profile } from "../../data/profile"
 
 export default function ContactCta() {
+  const { t } = useLanguage()
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+
   return (
     <section className="px-6 pb-24">
       <Reveal>
@@ -15,16 +31,15 @@ export default function ContactCta() {
           </div>
 
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
-            Kontak
+            {t.cta.eyebrow}
           </p>
 
           <h2 className="mx-auto mt-5 max-w-3xl font-display text-5xl font-medium leading-[1.02] tracking-tight text-balance md:text-7xl [&_em]:italic [&_em]:text-accent">
-            Punya ide? <em>Ayo bikin bareng.</em>
+            {t.cta.titleStart}
+            <em>{t.cta.titleEm}</em>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-lg text-lg text-muted">
-            Untuk kerja sama, proyek, atau sekadar ngobrol soal game dan web, kirim saja pesan.
-          </p>
+          <p className="mx-auto mt-6 max-w-lg text-lg text-muted">{t.cta.desc}</p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Magnetic>
@@ -33,8 +48,19 @@ export default function ContactCta() {
               </a>
             </Magnetic>
             <Magnetic>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className={`${ghostBtn} inline-flex items-center gap-2`}
+                aria-live="polite"
+              >
+                {copied ? <CheckIcon /> : <CopyIcon />}
+                {copied ? t.cta.copied : t.cta.copyEmail}
+              </button>
+            </Magnetic>
+            <Magnetic>
               <Link to="/contact" className={ghostBtn}>
-                Pakai form
+                {t.cta.useForm}
               </Link>
             </Magnetic>
           </div>

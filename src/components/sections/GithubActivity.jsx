@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import Section from "../ui/Section"
 import Spotlight from "../ui/Spotlight"
 import { ghostBtn } from "../ui/buttons"
+import useLanguage from "../../hooks/useLanguage"
 import { profile } from "../../data/profile"
 
 const CACHE_KEY = "github-activity-v1"
@@ -35,18 +36,19 @@ const units = [
   ["minute", 60],
 ]
 
-const timeAgo = (iso) => {
+const timeAgo = (iso, lang, fallback) => {
   const diff = (new Date(iso).getTime() - Date.now()) / 1000
-  const formatter = new Intl.RelativeTimeFormat("id", { numeric: "auto" })
+  const formatter = new Intl.RelativeTimeFormat(lang, { numeric: "auto" })
   for (const [unit, seconds] of units) {
     if (Math.abs(diff) >= seconds) return formatter.format(Math.round(diff / seconds), unit)
   }
-  return "baru saja"
+  return fallback
 }
 
 const profileUrl = `https://github.com/${profile.githubUser}`
 
 export default function GithubActivity() {
+  const { lang, t } = useLanguage()
   const [state, setState] = useState(() => {
     const cached = readCache()
     return cached ? { status: "ready", data: cached } : { status: "loading" }
@@ -99,9 +101,9 @@ export default function GithubActivity() {
   const stats =
     state.status === "ready"
       ? [
-          { label: "repo publik", value: state.data.repos },
-          { label: "pengikut", value: state.data.followers },
-          { label: "di GitHub sejak", value: state.data.since },
+          { label: t.github.repos, value: state.data.repos },
+          { label: t.github.followers, value: state.data.followers },
+          { label: t.github.since, value: state.data.since },
         ]
       : []
 
@@ -109,13 +111,14 @@ export default function GithubActivity() {
     <Section
       id="github"
       index="03"
-      eyebrow="Open source"
+      eyebrow={t.github.eyebrow}
       title={
         <>
-          Aktivitas <em>di GitHub</em>
+          {t.github.titleStart}
+          <em>{t.github.titleEm}</em>
         </>
       }
-      description="Repo terbaru yang saya kerjakan, diambil langsung dari GitHub."
+      description={t.github.desc}
     >
       {state.status === "loading" && (
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
@@ -130,16 +133,14 @@ export default function GithubActivity() {
 
       {state.status === "error" && (
         <div className="rounded-2xl border border-line bg-panel/60 p-8 text-center">
-          <p className="text-muted">
-            Data GitHub belum bisa dimuat sekarang. Kamu tetap bisa melihat semua repo langsung di profil saya.
-          </p>
+          <p className="text-muted">{t.github.error}</p>
           <a
             href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`${ghostBtn} mt-6`}
           >
-            Buka profil GitHub <span aria-hidden="true">↗</span>
+            {t.github.openProfile} <span aria-hidden="true">↗</span>
           </a>
         </div>
       )}
@@ -178,7 +179,7 @@ export default function GithubActivity() {
                       </div>
 
                       <p className="mt-3 line-clamp-2 flex-1 text-sm text-muted">
-                        {repo.description || "Belum ada deskripsi."}
+                        {repo.description || t.github.noDesc}
                       </p>
 
                       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted">
@@ -189,7 +190,7 @@ export default function GithubActivity() {
                           </span>
                         )}
                         <span>★ {repo.stars}</span>
-                        <span>{timeAgo(repo.updatedAt)}</span>
+                        <span>{timeAgo(repo.updatedAt, lang, t.github.justNow)}</span>
                       </div>
                     </a>
                   </Spotlight>
@@ -197,7 +198,7 @@ export default function GithubActivity() {
               ))}
             </ul>
           ) : (
-            <p className="text-muted">Belum ada repo publik untuk ditampilkan.</p>
+            <p className="text-muted">{t.github.empty}</p>
           )}
 
           <div className="mt-10 flex justify-center">
@@ -207,7 +208,7 @@ export default function GithubActivity() {
               rel="noopener noreferrer"
               className={ghostBtn}
             >
-              Lihat profil GitHub <span aria-hidden="true">↗</span>
+              {t.github.viewProfile} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </>

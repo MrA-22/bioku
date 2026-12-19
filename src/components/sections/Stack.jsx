@@ -1,14 +1,7 @@
 import Section from "../ui/Section"
 import Spotlight from "../ui/Spotlight"
+import useLanguage from "../../hooks/useLanguage"
 import { skillGroups } from "../../data/profile"
-
-const levels = [
-  { min: 80, filled: 3, label: "sehari-hari" },
-  { min: 70, filled: 2, label: "nyaman" },
-  { min: 0, filled: 1, label: "sambil belajar" },
-]
-
-const levelOf = (value) => levels.find((l) => value >= l.min)
 
 function Dots({ filled, label }) {
   return (
@@ -24,14 +17,24 @@ function Dots({ filled, label }) {
 }
 
 export default function Stack() {
+  const { lang, t } = useLanguage()
+
+  const levels = [
+    { min: 80, filled: 3, label: t.stack.levels.daily },
+    { min: 70, filled: 2, label: t.stack.levels.comfortable },
+    { min: 0, filled: 1, label: t.stack.levels.learning },
+  ]
+  const levelOf = (value) => levels.find((l) => value >= l.min)
+
   return (
     <Section
       id="stack"
       index="02"
-      eyebrow="Keahlian"
+      eyebrow={t.stack.eyebrow}
       title={
         <>
-          Alat yang <em>saya pakai</em>
+          {t.stack.titleStart}
+          <em>{t.stack.titleEm}</em>
         </>
       }
     >
@@ -43,7 +46,7 @@ export default function Stack() {
                 {String(i + 1).padStart(2, "0")}
               </p>
               <h3 className="mt-2 font-display text-3xl font-medium tracking-tight">
-                {group.title}
+                {lang === "en" ? group.titleEn || group.title : group.title}
               </h3>
 
               <ul className="mt-6">
@@ -54,7 +57,7 @@ export default function Stack() {
                       key={skill.name}
                       className="flex items-center justify-between border-t border-line py-3"
                     >
-                      <span>{skill.name}</span>
+                      <span>{lang === "en" ? skill.nameEn || skill.name : skill.name}</span>
                       <Dots filled={level.filled} label={level.label} />
                     </li>
                   )

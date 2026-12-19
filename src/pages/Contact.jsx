@@ -1,7 +1,9 @@
 import { useState } from "react"
 import emailjs from "@emailjs/browser"
-import { primaryBtn } from "../components/ui/buttons"
+import { ghostBtn, primaryBtn } from "../components/ui/buttons"
+import { CheckIcon, CopyIcon } from "../components/ui/icons"
 import useDocumentTitle from "../hooks/useDocumentTitle"
+import useLanguage from "../hooks/useLanguage"
 import { profile } from "../data/profile"
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_mr4"
@@ -15,17 +17,29 @@ const fieldClass =
 
 const labelClass = "mb-2 block text-sm font-medium"
 
-const statusMessages = {
-  success: { text: "Pesan terkirim. Terima kasih, nanti saya balas.", className: "text-accent" },
-  error: { text: "Pesan gagal terkirim. Coba lagi, atau hubungi lewat email atau WhatsApp.", className: "text-red-500" },
-}
-
 export default function Contact() {
-  useDocumentTitle("Kontak")
+  const { lang, t } = useLanguage()
+  useDocumentTitle(t.nav.contact)
   const [form, setForm] = useState(initialForm)
   const [status, setStatus] = useState("idle")
+  const [copied, setCopied] = useState(false)
 
   const sending = status === "sending"
+
+  const statusMessages = {
+    success: { text: t.contact.success, className: "text-accent" },
+    error: { text: t.contact.error, className: "text-red-500" },
+  }
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -62,25 +76,41 @@ export default function Contact() {
   return (
     <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-6 pb-24 pt-20 md:pt-28 lg:grid-cols-2">
       <div>
-        <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
-          <span className="h-px w-8 bg-accent" />
-          Kontak
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
+            <span className="h-px w-8 bg-accent" />
+            {t.contact.eyebrow}
+          </p>
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            {profile.availability[lang]}
+          </span>
+        </div>
 
         <h1 className="mt-5 font-display text-6xl font-medium leading-[1] tracking-tight text-balance md:text-7xl [&_em]:italic [&_em]:text-accent">
-          Mau kerja sama atau <em>sekadar ngobrol?</em>
+          {t.contact.titleStart}
+          <em>{t.contact.titleEm}</em>
         </h1>
 
-        <p className="mt-6 max-w-md text-lg text-muted">
-          Isi form di samping, atau kirim email langsung. Saya biasanya membalas dalam beberapa hari.
-        </p>
+        <p className="mt-6 max-w-md text-lg text-muted">{t.contact.desc}</p>
 
-        <a
-          href={`mailto:${profile.email}`}
-          className="mt-8 inline-block break-all font-display text-3xl font-medium tracking-tight underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent md:text-4xl"
-        >
-          {profile.email}
-        </a>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <a
+            href={`mailto:${profile.email}`}
+            className="inline-block break-all font-display text-3xl font-medium tracking-tight underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent md:text-4xl"
+          >
+            {profile.email}
+          </a>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={`${ghostBtn} inline-flex items-center gap-2 !px-4 !py-2 text-xs`}
+            aria-live="polite"
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? t.contact.copied : t.contact.copyEmail}
+          </button>
+        </div>
 
         <ul className="mt-10 flex flex-wrap gap-3">
           {profile.socials.map((social) => (
@@ -104,7 +134,7 @@ export default function Contact() {
       >
         <div>
           <label htmlFor="name" className={labelClass}>
-            Nama
+            {t.contact.name}
           </label>
           <input
             id="name"
@@ -112,7 +142,7 @@ export default function Contact() {
             name="name"
             value={form.name}
             onChange={handleChange}
-            placeholder="Nama kamu"
+            placeholder={t.contact.namePlaceholder}
             autoComplete="name"
             required
             disabled={sending}
@@ -122,7 +152,7 @@ export default function Contact() {
 
         <div>
           <label htmlFor="email" className={labelClass}>
-            Email
+            {t.contact.email}
           </label>
           <input
             id="email"
@@ -130,7 +160,7 @@ export default function Contact() {
             name="email"
             value={form.email}
             onChange={handleChange}
-            placeholder="nama@email.com"
+            placeholder={t.contact.emailPlaceholder}
             autoComplete="email"
             required
             disabled={sending}
@@ -140,14 +170,14 @@ export default function Contact() {
 
         <div>
           <label htmlFor="message" className={labelClass}>
-            Pesan
+            {t.contact.message}
           </label>
           <textarea
             id="message"
             name="message"
             value={form.message}
             onChange={handleChange}
-            placeholder="Ceritakan singkat soal ide atau kebutuhanmu"
+            placeholder={t.contact.messagePlaceholder}
             rows="5"
             required
             disabled={sending}
@@ -160,7 +190,7 @@ export default function Contact() {
           disabled={sending}
           className={`${primaryBtn} w-full disabled:cursor-not-allowed disabled:opacity-60`}
         >
-          {sending ? "Mengirim..." : "Kirim pesan"}
+          {sending ? t.contact.sending : t.contact.submit}
         </button>
 
         <p

@@ -3,11 +3,12 @@ import { Link, useLocation } from "react-router-dom"
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import CommandPalette from "../ui/CommandPalette"
 import useTheme from "../../hooks/useTheme"
+import useLanguage from "../../hooks/useLanguage"
 import { CubeIcon, GridIcon, MailIcon, SearchIcon, SunIcon, MoonIcon } from "../ui/icons"
 
-const compact = typeof window !== "undefined" && window.innerWidth < 400
-const BASE = compact ? 38 : 44
-const MAX = compact ? 41 : 66
+const compact = typeof window !== "undefined" && window.innerWidth < 430
+const BASE = compact ? 36 : 44
+const MAX = compact ? 40 : 66
 
 const modKey =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -100,6 +101,7 @@ export default function Dock() {
   const mouseX = useMotionValue(Infinity)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const { theme, toggle } = useTheme()
+  const { lang, toggleLang, t } = useLanguage()
   const isDark = theme === "dark"
 
   useEffect(() => {
@@ -116,39 +118,39 @@ export default function Dock() {
   return (
     <>
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3 sm:px-4"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <motion.nav
-          aria-label="Utama"
+          aria-label={t.nav.mainAria}
           initial={{ y: 90, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 1, type: "spring", stiffness: 150, damping: 18 }}
           onMouseMove={(e) => mouseX.set(e.clientX)}
           onMouseLeave={() => mouseX.set(Infinity)}
-          className="pointer-events-auto flex h-[60px] items-end gap-2 rounded-[1.6rem] border border-line bg-paper/70 px-3 pb-2 shadow-2xl shadow-black/20 backdrop-blur-xl"
+          className="pointer-events-auto flex h-[56px] items-end gap-1.5 rounded-[1.6rem] border border-line bg-paper/75 px-2.5 pb-2 shadow-2xl shadow-black/20 backdrop-blur-xl sm:h-[60px] sm:gap-2 sm:px-3"
         >
-          <DockLink mouseX={mouseX} to="/" label="Beranda">
-            <span className="font-display text-xl font-semibold leading-none">AR</span>
+          <DockLink mouseX={mouseX} to="/" label={t.nav.home}>
+            <span className="font-display text-lg font-semibold leading-none sm:text-xl">AR</span>
           </DockLink>
 
-          <DockLink mouseX={mouseX} to="/projects" label="Project">
+          <DockLink mouseX={mouseX} to="/projects" label={t.nav.projects}>
             <GridIcon />
           </DockLink>
 
-          <DockLink mouseX={mouseX} to="/contact" label="Kontak">
+          <DockLink mouseX={mouseX} to="/contact" label={t.nav.contact}>
             <MailIcon />
           </DockLink>
 
-          <DockLink mouseX={mouseX} to="/3d" label="Mode 3D">
+          <DockLink mouseX={mouseX} to="/3d" label={t.nav.mode3d}>
             <CubeIcon />
           </DockLink>
 
-          <span aria-hidden="true" className="mx-1 h-8 w-px self-center bg-line" />
+          <span aria-hidden="true" className="mx-0.5 h-7 w-px self-center bg-line sm:mx-1 sm:h-8" />
 
           <DockButton
             mouseX={mouseX}
-            label="Cari"
+            label={t.nav.search}
             hint={`${modKey} K`}
             onClick={() => setPaletteOpen(true)}
           >
@@ -157,7 +159,17 @@ export default function Dock() {
 
           <DockButton
             mouseX={mouseX}
-            label={isDark ? "Tema terang" : "Tema gelap"}
+            label={t.nav.toggleLang}
+            onClick={toggleLang}
+          >
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">
+              {lang}
+            </span>
+          </DockButton>
+
+          <DockButton
+            mouseX={mouseX}
+            label={isDark ? t.nav.lightTheme : t.nav.darkTheme}
             onClick={toggle}
           >
             {isDark ? <SunIcon /> : <MoonIcon />}
