@@ -55,7 +55,7 @@ const PROJECTS_SCALE = { core: 0, skills: 0, projects: 1, contact: 0 }
 const GROUP_COLORS = ["#d6b378", "#5dd6c4", "#a78bfa"]
 
 const MOODS = {
-  studio: {
+  space: {
     hemiSky: new THREE.Color(0xc8ddff),
     hemiGround: new THREE.Color(0x181c28),
     key: new THREE.Color(0xfff4e2),
@@ -74,42 +74,42 @@ const MOODS = {
       moon: new THREE.Color(0xadb5c4),
     },
   },
-  cyber: {
-    hemiSky: new THREE.Color(0x80e8ff),
-    hemiGround: new THREE.Color(0x1a0e2e),
-    key: new THREE.Color(0xd8f8ff),
-    accent: new THREE.Color(0x22d3ee),
-    secondary: new THREE.Color(0xa78bfa),
-    rim: new THREE.Color(0xc084fc),
-    fogDark: new THREE.Color(0x040616),
-    nebulaB: new THREE.Color(0x5b21b6),
-    gridHex: "#22d3ee",
-    planet: {
-      bandA: new THREE.Color(0x1e2952),
-      bandB: new THREE.Color(0x38bdf8),
-      rim: new THREE.Color(0xc084fc),
-      ringA: new THREE.Color(0x22d3ee),
-      ringB: new THREE.Color(0x8b5cf6),
-      moon: new THREE.Color(0x94a3b8),
-    },
-  },
-  sunset: {
-    hemiSky: new THREE.Color(0xffcca3),
-    hemiGround: new THREE.Color(0x29111d),
-    key: new THREE.Color(0xffd0a6),
+  solar: {
+    hemiSky: new THREE.Color(0xffe0b2),
+    hemiGround: new THREE.Color(0x1a1426),
+    key: new THREE.Color(0xfff0d4),
     accent: new THREE.Color(0xf59e0b),
-    secondary: new THREE.Color(0xf4726c),
-    rim: new THREE.Color(0xfb7185),
-    fogDark: new THREE.Color(0x0d0510),
-    nebulaB: new THREE.Color(0x9f1239),
+    secondary: new THREE.Color(0x60a5fa),
+    rim: new THREE.Color(0xfcd34d),
+    fogDark: new THREE.Color(0x050611),
+    nebulaB: new THREE.Color(0x3b2f63),
     gridHex: "#f59e0b",
     planet: {
-      bandA: new THREE.Color(0x5c2420),
-      bandB: new THREE.Color(0xe07a45),
-      rim: new THREE.Color(0xfda4af),
+      bandA: new THREE.Color(0x4a2e1f),
+      bandB: new THREE.Color(0xf59e0b),
+      rim: new THREE.Color(0xfde68a),
       ringA: new THREE.Color(0xfbbf24),
-      ringB: new THREE.Color(0xbe123c),
-      moon: new THREE.Color(0xb8a398),
+      ringB: new THREE.Color(0x60a5fa),
+      moon: new THREE.Color(0xc4b5a5),
+    },
+  },
+  galaxy: {
+    hemiSky: new THREE.Color(0xc4b5fd),
+    hemiGround: new THREE.Color(0x140d29),
+    key: new THREE.Color(0xede9fe),
+    accent: new THREE.Color(0xa78bfa),
+    secondary: new THREE.Color(0x38bdf8),
+    rim: new THREE.Color(0xf472b6),
+    fogDark: new THREE.Color(0x050312),
+    nebulaB: new THREE.Color(0x6d28d9),
+    gridHex: "#a78bfa",
+    planet: {
+      bandA: new THREE.Color(0x2e1f5e),
+      bandB: new THREE.Color(0x38bdf8),
+      rim: new THREE.Color(0xf472b6),
+      ringA: new THREE.Color(0xa78bfa),
+      ringB: new THREE.Color(0x38bdf8),
+      moon: new THREE.Color(0xa5b4fc),
     },
   },
 }
@@ -160,7 +160,7 @@ export default function PortfolioScene({
   activeIndex,
   paused = false,
   groupFilter = "all",
-  mood = "studio",
+  mood = "space",
   accessory = "none",
   cameraMode = "hero",
   soundEnabled = false,
@@ -1051,7 +1051,7 @@ export default function PortfolioScene({
       }
 
       // Smoothly transition lighting mood presets + nebula sky + fog
-      const activeMood = MOODS[moodKey] || MOODS.studio
+      const activeMood = MOODS[moodKey] || MOODS.space
       const moodEase = Math.min(dt * 4, 1)
       hemiLight.color.lerp(activeMood.hemiSky, moodEase)
       hemiLight.groundColor.lerp(activeMood.hemiGround, moodEase)
@@ -1077,6 +1077,8 @@ export default function PortfolioScene({
 
       if (moodKey !== lastMoodKey) {
         lastMoodKey = moodKey
+        const resolvedTheme = MOODS[moodKey] ? moodKey : "space"
+        arena.setTheme(resolvedTheme)
         character.setAccent(activeMood.accent)
         arena.setColors(activeMood.accent, activeMood.secondary, activeMood.planet)
       }

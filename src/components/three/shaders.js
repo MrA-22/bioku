@@ -424,3 +424,156 @@ export function createConduitMaterial() {
     `,
   })
 }
+
+/**
+ * Procedural Earth shader with oceans, continents, clouds, and blue atmospheric limb.
+ */
+export function createEarthMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uLightDir: { value: new THREE.Vector3(-0.65, 0.4, 0.65).normalize() },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormalWorld;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying vec3 vLocal;
+      void main() {
+        vLocal = normalize(position);
+        vNormalWorld = normalize(mat3(modelMatrix) * normal);
+        vNormalView = normalize(normalMatrix * normal);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uLightDir;
+      varying vec3 vNormalWorld;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying vec3 vLocal;
+
+      float hash(vec3 p) {
+        p = fract(p * 0.3183099 + 0.1);
+        p *= 17.0;
+        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+      }
+
+      float noise(vec3 x) {
+        vec3 i = floor(x);
+        vec3 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(
+            mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+            mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x),
+            f.y
+          ),
+          mix(
+            mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+            mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x),
+            f.y
+          ),
+          f.z
+        );
+      }
+
+      void main() {
+        float cont = noise(vLocal * 3.1) * 0.7 + noise(vLocal * 6.8) * 0.3;
+        float land = smoothstep(0.49, 0.56, cont);
+        vec3 ocean = vec3(0.08, 0.3, 0.68);
+        vec3 grass = vec3(0.18, 0.54, 0.32);
+        vec3 ice = vec3(0.88, 0.92, 0.98);
+        float polar = smoothstep(0.76, 0.9, abs(vLocal.y));
+        vec3 base = mix(ocean, grass, land);
+        base = mix(base, ice, polar);
+
+        float clouds = smoothstep(0.57, 0.78, noise(vLocal * 4.2 + vec3(uTime * 0.04, 0.0, 0.0)));
+        base = mix(base, vec3(0.95, 0.97, 1.0), clouds * 0.55);
+
+        float ndl = dot(normalize(vNormalWorld), normalize(uLightDir));
+        float lit = smoothstep(-0.2, 0.85, ndl);
+        float fresnel = pow(1.0 - max(dot(normalize(vNormalView), normalize(vViewPos)), 0.0), 3.0);
+        vec3 atmo = vec3(0.35, 0.7, 1.0) * fresnel * (0.35 + lit * 0.7);
+        gl_FragColor = vec4(base * (0.1 + lit * 1.08) + atmo, 1.0);
+      }
+    `,
+  })
+}
+
+/**
+ * Glowing procedural spiral galaxy disc shader with golden core and cyan-violet arms.
+ */
+export function createSpiralGalaxyMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uCore: { value: new THREE.Color(0xfff1cc) },
+      uArmA: { value: new THREE.Color(0x38bdf8) },
+      uArmB: { value: new THREE.Color(0xc084fc) },
+      uOpacity: { value: 0.9 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uCore;
+      uniform vec3 uArmA;
+      uniform vec3 uArmB;
+      uniform float uOpacity;
+      varying vec2 vUv;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float r = length(p);
+        if (r > 1.0) discard;
+
+        float angle = atan(p.y, p.x);
+        float twist = 4.2 * r - uTime * 0.08;
+        float n = noise(p * 6.0 + uTime * 0.03) * 0.45 + noise(p * 12.0 - uTime * 0.02) * 0.25;
+
+        // 2-arm logarithmic spiral wave
+        float spiral = cos(2.0 * (angle + twist) + n * 1.4) * 0.5 + 0.5;
+        float arms = pow(spiral, 2.1) * smoothstep(0.04, 0.22, r) * smoothstep(1.0, 0.2, r);
+
+        // Soft glowing galactic bulge core
+        float core = exp(-r * r * 14.0);
+        float haze = exp(-r * 2.8) * 0.38;
+
+        vec3 armCol = mix(uArmA, uArmB, clamp(r * 1.15 + n * 0.4, 0.0, 1.0));
+        vec3 col = uCore * core * 1.3 + armCol * (arms * 0.95 + haze);
+
+        // Fine sparkling rim dust falloff
+        float alpha = (core * 0.95 + arms * 0.72 + haze * 0.45) * smoothstep(1.0, 0.65, r) * uOpacity;
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
+      }
+    `,
+  })
+}

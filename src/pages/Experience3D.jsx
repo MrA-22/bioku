@@ -10,9 +10,9 @@ import { projectsData } from "../data/projects"
 
 const modeKeys = ["core", "skills", "projects", "contact"]
 const moodPresets = [
-  { key: "studio", dot: "#d6b378" },
-  { key: "cyber", dot: "#22d3ee" },
-  { key: "sunset", dot: "#f59e0b" },
+  { key: "space", dot: "#d6b378" },
+  { key: "solar", dot: "#f59e0b" },
+  { key: "galaxy", dot: "#a78bfa" },
 ]
 const cameraKeys = ["hero", "cinema", "low", "top"]
 const accessoryKeys = ["none", "glasses", "visor"]
@@ -55,7 +55,7 @@ export default function Experience3D() {
   const [pinned, setPinned] = useState(null)
   const [paused, setPaused] = useState(false)
   const [groupFilter, setGroupFilter] = useState("all")
-  const [mood, setMood] = useState("studio")
+  const [mood, setMood] = useState("space")
   const [accessory, setAccessory] = useState("none")
   const [cameraMode, setCameraMode] = useState("hero")
   const [soundEnabled, setSoundEnabled] = useState(false)
@@ -89,6 +89,13 @@ export default function Experience3D() {
   const triggerReset = useCallback(() => {
     setCameraMode("hero")
     setResetSignal((n) => n + 1)
+  }, [])
+
+  const cycleMood = useCallback(() => {
+    setMood((current) => {
+      const idx = moodPresets.findIndex((item) => item.key === current)
+      return moodPresets[(idx + 1) % moodPresets.length].key
+    })
   }, [])
 
   const greeting =
@@ -145,11 +152,15 @@ export default function Experience3D() {
       }
       if (e.key === "e" || e.key === "E") {
         triggerOverdrive()
+        return
+      }
+      if (e.key === "t" || e.key === "T") {
+        cycleMood()
       }
     }
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
-  }, [mode, stepProject, triggerOverdrive])
+  }, [mode, stepProject, triggerOverdrive, cycleMood])
 
   if (failed) {
     return (
@@ -233,36 +244,6 @@ export default function Experience3D() {
         </nav>
 
         <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5">
-          <div
-            role="group"
-            aria-label="Lighting mood"
-            className="flex items-center gap-1 rounded-full border border-line bg-paper/90 p-1"
-          >
-            {moodPresets.map((item) => {
-              const active = mood === item.key
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setMood(item.key)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] transition-colors sm:px-3 sm:py-1.5 sm:text-[11px] ${
-                    active
-                      ? "bg-accent font-semibold text-paper"
-                      : "text-muted hover:text-ink"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-2 w-2 rounded-full border border-black/15"
-                    style={{ backgroundColor: item.dot }}
-                  />
-                  <span>{t.exp3d.moods[item.key]}</span>
-                </button>
-              )
-            })}
-          </div>
-
           <button
             type="button"
             onClick={triggerOverdrive}
@@ -306,6 +287,42 @@ export default function Experience3D() {
           >
             {hudOpen ? t.exp3d.hideHud : t.exp3d.showHud}
           </button>
+        </div>
+      </div>
+
+      {/* Dedicated 3D Theme Switcher Bar */}
+      <div className="pointer-events-none relative z-10 order-1 flex shrink-0 justify-center px-3 pb-1.5 md:absolute md:inset-x-0 md:top-[4.35rem] md:px-4 md:pb-0">
+        <div
+          role="group"
+          aria-label={t.exp3d.themeLabel}
+          className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-paper/90 p-1 shadow-lg shadow-black/20"
+        >
+          <span className="hidden pl-2.5 pr-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted sm:inline">
+            {t.exp3d.themeLabel}
+          </span>
+          {moodPresets.map((item) => {
+            const active = mood === item.key
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMood(item.key)}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] transition-colors sm:px-3.5 sm:py-1.5 ${
+                  active
+                    ? "bg-accent font-semibold text-paper"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full border border-black/15"
+                  style={{ backgroundColor: item.dot }}
+                />
+                <span>{t.exp3d.moods[item.key]}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
